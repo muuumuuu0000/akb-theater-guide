@@ -32,7 +32,7 @@
 :root[data-pal="6"]{--bg:#fbf3f8;--card:#fff;--tx:#3d3550;--sub:#857b99;--ac:#d6639a;--ac2:#fbe0ec;--bd:#ecd2e2;--sel:#f2b0cd;--selt:#4a1f3a;--hb:#c4dffc;--ht:#284a73;--wb:#c9b6d9;--wt:#3d2d52;--bday:#c04a80}
 :root[data-pal="7"]{--bg:#f1f7fe;--card:#fff;--tx:#2f3f55;--sub:#73869e;--ac:#3f87d6;--ac2:#dcecfc;--bd:#cfe2f6;--sel:#c9b6d9;--selt:#3d2d52;--hb:#f6c8dd;--ht:#6a2c4a;--wb:#d6ecdc;--wt:#2f6a48;--bday:#3f87d6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;line-height:1.6;font-size:14px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;line-height:1.6;font-size:14px}
 .wrap{max-width:900px;margin:0 auto;padding:12px 16px 32px}
 h1,h2,h3,.yr b,.mb b,.tt{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:500}
 .top{background:var(--ac2);padding:28px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -139,7 +139,7 @@ footer a{color:var(--ac)}
 .c .n{font-size:.72rem;padding-left:2px}
 .bar{white-space:normal;overflow:visible;text-overflow:clip;border-radius:6px;padding:2px 3px;font-size:.5rem;line-height:1.3;margin-top:3px;word-break:break-all;text-align:center}
 .bn,.bt{display:block}
-.bn{font-weight:700}
+.bn{font-weight:700;flex:0 0 100%;min-width:0}
 .calhd{margin-bottom:10px}
 .top{padding:16px 12px}
 .top h1{white-space:nowrap;font-size:clamp(.9rem,4.6vw,1.3rem);letter-spacing:0}
@@ -154,7 +154,7 @@ footer a{color:var(--ac)}
 .rowdet .dp2{margin:0;padding-top:0;border-top:0}
 .tr{cursor:pointer}
 .pc{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.pr{display:flex;flex-wrap:wrap;gap:4px}.pr .pill{margin:0}.pill.m{background:#e3f0fb;color:#2f5a85}.pill.n{background:#fff1cf;color:#7a5410}
-.bar{display:flex;flex-wrap:wrap;column-gap:4px;justify-content:center;white-space:normal;overflow:visible;text-overflow:clip;border-radius:10px;padding:2px 8px;line-height:1.4}.bt{white-space:nowrap}.bn{word-break:keep-all}@media(min-width:621px){.bn{white-space:nowrap}}
+.bar{display:flex;flex-wrap:wrap;column-gap:4px;justify-content:center;white-space:normal;overflow:visible;text-overflow:clip;border-radius:10px;padding:2px 8px;line-height:1.4}.bt{white-space:nowrap}.bn{word-break:keep-all}.bnt{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;vertical-align:bottom}@media(min-width:621px){.bn{white-space:nowrap}}@media(max-width:620px){.bar{padding:2px 3px}}
 .clr{margin-left:14px;border:1px solid var(--bd);background:var(--card);color:var(--sub);border-radius:99px;padding:3px 12px;font-size:.7rem;font-family:"Noto Sans JP",sans-serif;font-weight:400;cursor:pointer}
 </style>
 </head>
@@ -247,11 +247,21 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const xs=data.filter(x=>x[0]==d),closed=xs.some(x=>!x[1]),hit=xs.some(has),isSel=d===selDay;
     const badge="";
-    const body=closed?`<span class="bar" style="--c:#e4e6ea">休館日</span>`:xs.map(x=>x[2].split("／").map(t=>`<span class="bar" style="--c:${CL[x[1]]}"><span class="bn">${SH[x[1]]}${/生誕祭/.test(x[3])?"🎂":""}</span> <span class="bt">${t}</span></span>`).join("")).join("");
+    const body=closed?`<span class="bar" style="--c:#e4e6ea">休館日</span>`:xs.map(x=>x[2].split("／").map(t=>`<span class="bar" style="--c:${CL[x[1]]}"><span class="bn"><span class="bnt">${SH[x[1]].replace("<wbr>","")}${/生誕祭/.test(x[3])?"🎂":""}</span></span> <span class="bt">${t}</span></span>`).join("")).join("");
     h+=`<button class="c${hit?" hit":""}${isSel?" sel":""}" data-d="${d}"><span class="n${isToday(d)?" today":""}">${String(d).padStart(2,"0")}</span>${badge}${body}</button>`;
   }
-  $("cal").innerHTML=h;
+  $("cal").innerHTML=h;fitBars();
 }
+// 公演名がタブからはみ出す場合は、収まるまで文字を小さくする
+function fitBars(){
+  document.querySelectorAll("#cal .bnt").forEach(e=>{
+    e.style.fontSize="";let f=parseFloat(getComputedStyle(e).fontSize);
+    while(e.scrollWidth>e.clientWidth+.5&&f>3){f-=.25;e.style.fontSize=f+"px"}
+  });
+}
+let fitT;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitBars,100)};addEventListener("resize",refit);
+// Webフォントの読み込み後に文字幅が変わるので測り直す
+if(document.fonts){document.fonts.ready.then(fitBars);document.fonts.addEventListener("loadingdone",refit)}
 const detHTML=(x,bare)=>{const ms=x[4]==="ALL"?["AKB48 全メンバー・研究生"]:x[4]==="未定"?["出演メンバーは未発表です"]:x[4].split("・");const day=x[0];return `<div class="dp2" style="border-left-color:${CL[x[1]]}">${bare?"":`<div class="d1">${mon}月${day}日（${W[wd(day)]}）<span class="d3">${x[2]}${kai(x[2])}</span></div><h3>${nm(x)}${pill(x)}</h3>`}<div class="d4">${ms.join("、")}</div>${x[5]?`<div class="cg" style="margin:8px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--bd)"><b>出演メンバー変更</b>${x[5][0]?`<p>出演なし：${x[5][0]}</p>`:""}<p>追加出演：${x[5][1]}</p></div>`:""}</div>`};
 function renderDet(){
   const xs=selDay?MON[key()].filter(x=>x[0]==selDay&&x[1]):[];
