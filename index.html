@@ -247,7 +247,7 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const xs=data.filter(x=>x[0]==d),closed=xs.some(x=>!x[1]),hit=xs.some(has),isSel=d===selDay;
     const badge="";
-    const body=closed?`<span class="bar" style="--c:#e4e6ea">休館日</span>`:xs.map(x=>x[2].split("／").map(t=>`<span class="bar" style="--c:${CL[x[1]]}"><span class="bn">${SH[x[1]].split("<wbr>").map(t=>`<span class="bnt">${t}</span>`).join("<wbr>")}${/生誕祭/.test(x[3])?"🎂":""}</span> <span class="bt">${t}</span></span>`).join("")).join("");
+    const body=closed?`<span class="bar" style="--c:#e4e6ea">休館日</span>`:xs.map(x=>x[2].split("／").map(t=>`<span class="bar" style="--c:${CL[x[1]]}"><span class="bn"><span class="bnt">${SH[x[1]].replace("<wbr>","")}${/生誕祭/.test(x[3])?"🎂":""}</span></span> <span class="bt">${t}</span></span>`).join("")).join("");
     h+=`<button class="c${hit?" hit":""}${isSel?" sel":""}" data-d="${d}"><span class="n${isToday(d)?" today":""}">${String(d).padStart(2,"0")}</span>${badge}${body}</button>`;
   }
   $("cal").innerHTML=h;fitBars();
@@ -256,9 +256,7 @@ function renderCal(){
 function fitBars(){
   document.querySelectorAll("#cal .bnt").forEach(e=>{
     e.style.fontSize="";let f=parseFloat(getComputedStyle(e).fontSize);
-    e.style.whiteSpace=e.style.wordBreak="";
-    while(e.scrollWidth>e.clientWidth+.5&&f>6){f-=.5;e.style.fontSize=f+"px"}
-    if(e.scrollWidth>e.clientWidth+.5){e.style.whiteSpace="normal";e.style.wordBreak="break-all"} // 最小サイズでも入らない時は折り返す
+    while(e.scrollWidth>e.clientWidth+.5&&f>3){f-=.25;e.style.fontSize=f+"px"}
   });
 }
 let fitT;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitBars,100)};addEventListener("resize",refit);
