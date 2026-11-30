@@ -141,7 +141,15 @@ footer a{color:var(--ac)}
 .bn,.bt{display:block}
 .bn{font-weight:700}
 .calhd{margin-bottom:10px}
+.top{padding:16px 12px}
+.top h1{white-space:nowrap;font-size:clamp(.9rem,4.6vw,1.3rem);letter-spacing:0}
+#months{flex-wrap:nowrap;gap:4px;flex-shrink:0}
+.calhd:has(#months){flex-wrap:nowrap;gap:6px}
+#ttl{font-size:clamp(1.1rem,6vw,1.6rem);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ttl small{font-size:.6em}#ttl .sl{margin:0 3px}#ttl .en{font-size:.46em;letter-spacing:0}
+#months .mn{padding:6px 7px;font-size:clamp(.62rem,3.2vw,.75rem);border-radius:8px}
 }
+@media(max-width:360px){#ttl .sl,#ttl .en{display:none}}
 .rowdet{padding:14px 18px;background:var(--card);border-top:1px solid var(--bd)}
 .rowdet .dp2{margin:0;padding-top:0;border-top:0}
 .tr{cursor:pointer}
