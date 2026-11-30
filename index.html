@@ -32,7 +32,7 @@
 :root[data-pal="6"]{--bg:#fbf3f8;--card:#fff;--tx:#3d3550;--sub:#857b99;--ac:#d6639a;--ac2:#fbe0ec;--bd:#ecd2e2;--sel:#f2b0cd;--selt:#4a1f3a;--hb:#c4dffc;--ht:#284a73;--wb:#c9b6d9;--wt:#3d2d52;--bday:#c04a80}
 :root[data-pal="7"]{--bg:#f1f7fe;--card:#fff;--tx:#2f3f55;--sub:#73869e;--ac:#3f87d6;--ac2:#dcecfc;--bd:#cfe2f6;--sel:#c9b6d9;--selt:#3d2d52;--hb:#f6c8dd;--ht:#6a2c4a;--wb:#d6ecdc;--wt:#2f6a48;--bday:#3f87d6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;line-height:1.6;font-size:14px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans JP","Hiragino Sans",Meiryo,sans-serif;line-height:1.6;font-size:14px}
 .wrap{max-width:900px;margin:0 auto;padding:12px 16px 32px}
 h1,h2,h3,.yr b,.mb b,.tt{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:500}
 .top{background:var(--ac2);padding:28px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -261,7 +261,9 @@ function fitBars(){
     if(e.scrollWidth>e.clientWidth+.5){e.style.whiteSpace="normal";e.style.wordBreak="break-all"} // 最小サイズでも入らない時は折り返す
   });
 }
-let fitT;addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(fitBars,100)});
+let fitT;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitBars,100)};addEventListener("resize",refit);
+// Webフォントの読み込み後に文字幅が変わるので測り直す
+if(document.fonts){document.fonts.ready.then(fitBars);document.fonts.addEventListener("loadingdone",refit)}
 const detHTML=(x,bare)=>{const ms=x[4]==="ALL"?["AKB48 全メンバー・研究生"]:x[4]==="未定"?["出演メンバーは未発表です"]:x[4].split("・");const day=x[0];return `<div class="dp2" style="border-left-color:${CL[x[1]]}">${bare?"":`<div class="d1">${mon}月${day}日（${W[wd(day)]}）<span class="d3">${x[2]}${kai(x[2])}</span></div><h3>${nm(x)}${pill(x)}</h3>`}<div class="d4">${ms.join("、")}</div>${x[5]?`<div class="cg" style="margin:8px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--bd)"><b>出演メンバー変更</b>${x[5][0]?`<p>出演なし：${x[5][0]}</p>`:""}<p>追加出演：${x[5][1]}</p></div>`:""}</div>`};
 function renderDet(){
   const xs=selDay?MON[key()].filter(x=>x[0]==selDay&&x[1]):[];
