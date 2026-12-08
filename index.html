@@ -184,7 +184,7 @@ footer a{color:var(--ac)}
 
 <footer>
 
-<p>出典：<a href="https://www.akb48.co.jp/theater">AKB48公式サイト</a>「公演スケジュール更新のお知らせ」（10月分：2026.09.19、11月分：2026.10.18、12月分・1月分：2026.11.20）と、各公演のご案内・出演メンバー変更のお知らせ（2026.10.27時点）より作成。非公式のまとめサイトです。<br>演目・出演メンバー・開演時間は予告なく変更される場合があります。最新情報は公式サイトでご確認ください。</p>
+<p>出典：<a href="https://www.akb48.co.jp/theater">AKB48公式サイト</a>「公演スケジュール更新のお知らせ」（10月分：2026.09.19、11月分：2026.10.18、12月分・1月分：2026.11.20）と、各公演のご案内・出演メンバー変更のお知らせ（2026.12.08時点）より作成。非公式のまとめサイトです。<br>演目・出演メンバー・開演時間は予告なく変更される場合があります。最新情報は公式サイトでご確認ください。</p>
 </footer>
 </div>
 
@@ -262,7 +262,7 @@ function fitBars(){
 let fitT;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitBars,100)};addEventListener("resize",refit);
 // Webフォントの読み込み後に文字幅が変わるので測り直す
 if(document.fonts){document.fonts.ready.then(fitBars);document.fonts.addEventListener("loadingdone",refit)}
-const detHTML=(x,bare)=>{const ms=x[4]==="ALL"?["AKB48 全メンバー・研究生"]:x[4]==="未定"?["出演メンバーは未発表です"]:x[4].split("・");const day=x[0];return `<div class="dp2" style="border-left-color:${CL[x[1]]}">${bare?"":`<div class="d1">${mon}月${day}日（${W[wd(day)]}）<span class="d3">${x[2]}${kai(x[2])}</span></div><h3>${nm(x)}${pill(x)}</h3>`}<div class="d4">${ms.join("、")}</div>${x[5]?`<div class="cg" style="margin:8px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--bd)"><b>出演メンバー変更</b>${x[5][0]?`<p>出演なし：${x[5][0]}</p>`:""}<p>追加出演：${x[5][1]}</p></div>`:""}</div>`};
+const detHTML=(x,bare)=>{const ms=x[4]==="ALL"?["AKB48 全メンバー・研究生"]:x[4]==="未定"?["出演メンバーは未発表です"]:x[4].split("・");const day=x[0];return `<div class="dp2" style="border-left-color:${CL[x[1]]}">${bare?"":`<div class="d1">${mon}月${day}日（${W[wd(day)]}）<span class="d3">${x[2]}${kai(x[2])}</span></div><h3>${nm(x)}${pill(x)}</h3>`}<div class="d4">${ms.join("、")}</div>${x[5]?`<div class="cg" style="margin:8px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--bd)"><b>出演メンバー変更</b>${x[5][0]?`<p>出演なし：${x[5][0]}</p>`:""}${x[5][1]?`<p>追加出演：${x[5][1]}</p>`:""}</div>`:""}</div>`};
 function renderDet(){
   const xs=selDay?MON[key()].filter(x=>x[0]==selDay&&x[1]):[];
   $("det").innerHTML=xs.map(x=>detHTML(x)).join("");
